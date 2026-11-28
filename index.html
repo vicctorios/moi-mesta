@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Мои места">
-<meta name="theme-color" content="#D63031">
-<title>Мои места</title>
+<meta name="apple-mobile-web-app-title" content="Мои списки">
+<meta name="theme-color" content="#1C1A17">
+<title>Мои списки</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Unbounded:wght@700;900&family=Caveat:wght@700&display=swap">
 <style>
 /* ---------- основа ---------- */
@@ -15,13 +15,34 @@ body {
   margin: 0;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   color: #1C1A17;
+  background-attachment: fixed;
+}
+
+/* ---------- фоны: у каждого вида списка свой ---------- */
+.bg-home { background-color: #F2EEE6; }
+.bg-rest {
   background-color: #FFF8F0;
   background-image:
     linear-gradient(90deg, rgba(214,48,49,0.55) 50%, transparent 50%),
     linear-gradient(rgba(214,48,49,0.55) 50%, transparent 50%);
   background-size: 44px 44px;
-  background-attachment: fixed;
 }
+.bg-film {
+  background-color: #1E2A78;
+  background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 22px, transparent 22px 44px);
+}
+.bg-book {
+  background-color: #5E1A24;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 4px);
+}
+.bg-other {
+  background-color: #DDF3E6;
+  background-image: radial-gradient(#9FD9B8 2px, transparent 2px);
+  background-size: 22px 22px;
+}
+
 #app {
   max-width: 430px;
   min-height: 100vh;
@@ -37,11 +58,23 @@ button { cursor: pointer; }
 
 /* ---------- шапка ---------- */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.chip-dark { background: #1C1A17; color: #FFF8F0; padding: 8px 14px; border-radius: 999px; font-size: 20px; }
+.chip-dark { background: #1C1A17; color: #FFF8F0; border: 2px solid #FFF8F0; padding: 8px 14px; border-radius: 999px; font-size: 20px; }
 .chip { background: #FFF8F0; border: 2px solid #1C1A17; padding: 0 14px; min-height: 44px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
 
+/* ---------- главный экран ---------- */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tile { height: 176px; border: 2px solid #1C1A17; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; overflow: hidden; background-size: 28px 28px; }
+.tile.bg-film { background-size: auto; }
+.tile.bg-book { background-size: auto; }
+.tile.bg-other { background-size: 18px 18px; }
+.tile .tname { background: #FFFDF6; border: 2px solid #1C1A17; border-radius: 999px; padding: 5px 10px; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .mini { align-self: stretch; background: #FFFDF6; padding: 8px 10px; transform: rotate(-2deg); box-shadow: 0 5px 0 rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.tile .mini .best { display: flex; justify-content: space-between; align-items: baseline; }
+.tile .mini .best span:last-child { font-size: 20px; }
+.recent { width: 100%; border: none; background: none; text-align: left; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; border-bottom: 1px solid #1C1A17; padding: 12px 0; min-height: 44px; }
+
 /* ---------- чек ---------- */
-.receipt { position: relative; background: #FFFDF6; padding: 22px 20px; box-shadow: 0 8px 0 rgba(28,26,23,0.18); display: flex; flex-direction: column; gap: 10px; }
+.receipt { position: relative; background: #FFFDF6; padding: 22px 20px; box-shadow: 0 8px 0 rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 10px; }
 .receipt.tilt-l { transform: rotate(-1deg); }
 .receipt.tilt-r { transform: rotate(1deg); }
 .center { text-align: center; }
@@ -57,8 +90,8 @@ button { cursor: pointer; }
 .stamp { position: absolute; right: 12px; top: 64px; transform: rotate(14deg); border: 3px solid #C0271F; color: #C0271F; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: rgba(255,253,246,0.85); }
 .barcode { height: 40px; background-image: repeating-linear-gradient(90deg, #1C1A17 0 3px, transparent 3px 5px, #1C1A17 5px 6px, transparent 6px 10px, #1C1A17 10px 14px, transparent 14px 16px); }
 
-/* ---------- список мест ---------- */
-.place { width: 100%; text-align: left; border: none; background: #FFFDF6; padding: 14px 16px; box-shadow: 0 6px 0 rgba(28,26,23,0.18); display: flex; align-items: center; gap: 12px; min-height: 64px; }
+/* ---------- строка в списке ---------- */
+.place { width: 100%; text-align: left; border: none; background: #FFFDF6; padding: 14px 16px; box-shadow: 0 6px 0 rgba(0,0,0,0.2); display: flex; align-items: center; gap: 12px; min-height: 64px; }
 .place .rank { font-size: 13px; width: 26px; }
 .place .name { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .place .name strong { font-size: 16px; }
@@ -66,7 +99,7 @@ button { cursor: pointer; }
 
 /* ---------- кнопки ---------- */
 .btn { min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid #1C1A17; background: #FFF8F0; font-weight: 700; font-size: 14px; }
-.btn.dark { background: #1C1A17; color: #FFF8F0; }
+.btn.dark { background: #1C1A17; color: #FFF8F0; border-color: #FFF8F0; }
 .btn.yellow { background: #FFE14D; }
 .btn.dashed { border-style: dashed; background: none; border-radius: 0; }
 .btn.danger { border-color: #C0271F; color: #C0271F; }
@@ -91,31 +124,84 @@ textarea { min-height: 84px; resize: vertical; }
 .hidden { display: none; }
 </style>
 </head>
-<body>
+<body class="bg-home">
 <main id="app"></main>
 
 <script>
+// ================= ВИДЫ СПИСКОВ =================
+// Для каждого вида — свои слова на кнопках, свои поля в форме и свои критерии по умолчанию.
+const TYPES = {
+  rest: {
+    label: 'заведения', title: 'Название заведения', kindLabel: 'Что это (кухня, тип)', kindPh: 'грузинская кухня',
+    dateLabel: 'Дата визита', entries: 'визитов', diary: 'дневник визитов',
+    add: '+ пробить новый чек', addEntry: '+ записать визит', stamp: 'ВЕРНУСЬ',
+    fields: [['occasion', 'Повод', 'ужин, завтрак, день рождения'], ['withWhom', 'С кем', ''], ['order', 'Что заказали', '']],
+    criteria: ['Еда', 'Сервис', 'Вайб', 'Цена/качество']
+  },
+  film: {
+    label: 'фильмы и сериалы', title: 'Название', kindLabel: 'Год, жанр', kindPh: '1995, комедия',
+    dateLabel: 'Дата просмотра', entries: 'просмотров', diary: 'дневник просмотров',
+    add: '+ оторвать новый билет', addEntry: '+ записать просмотр', stamp: 'ПЕРЕСМОТРЮ',
+    fields: [['occasion', 'Где смотрела', 'дома, в кино'], ['withWhom', 'С кем', '']],
+    criteria: ['Сюжет', 'Актёры', 'Картинка', 'Музыка']
+  },
+  book: {
+    label: 'книги', title: 'Название книги', kindLabel: 'Автор, жанр', kindPh: 'Джейн Остин, роман',
+    dateLabel: 'Дата, когда дочитала', entries: 'прочтений', diary: 'дневник чтения',
+    add: '+ новая книга', addEntry: '+ записать прочтение', stamp: 'ПЕРЕЧИТАЮ',
+    fields: [['occasion', 'Формат', 'бумажная, электронная, аудио']],
+    criteria: ['Сюжет', 'Герои', 'Язык']
+  },
+  other: {
+    label: 'что угодно', title: 'Название', kindLabel: 'Что это', kindPh: '',
+    dateLabel: 'Дата', entries: 'записей', diary: 'дневник',
+    add: '+ новая запись', addEntry: '+ записать ещё раз', stamp: 'ЕЩЁ РАЗ',
+    fields: [['withWhom', 'С кем', '']],
+    criteria: ['Общее впечатление']
+  }
+};
+
 // ================= ДАННЫЕ =================
 // Всё хранится в памяти телефона (localStorage) под этим именем.
 const KEY = 'moi-mesta-v1';
 
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function makeList(name, type) {
+  return {
+    id: newId(), name: name, type: type,
+    criteria: TYPES[type].criteria.map(function (n) { return { id: newId(), name: n, type: 'score' }; }),
+    places: []
+  };
+}
+
 // С чего начинаем, если данных ещё нет.
-const DEFAULT = {
-  criteria: [
-    { id: 'c1', name: 'Еда', type: 'score' },
-    { id: 'c2', name: 'Сервис', type: 'score' },
-    { id: 'c3', name: 'Вайб', type: 'score' },
-    { id: 'c4', name: 'Цена/качество', type: 'score' }
-  ],
-  places: []
-};
+function fresh() {
+  return { lists: [makeList('рестики', 'rest'), makeList('фильмы', 'film'), makeList('книги', 'book')] };
+}
+
+// Приводим любые прочитанные данные к новому виду.
+// Старый вид (только рестики) превращаем в список «рестики», ничего не теряя.
+function normalize(parsed) {
+  if (parsed && Array.isArray(parsed.lists)) return parsed;
+  if (parsed && Array.isArray(parsed.places) && Array.isArray(parsed.criteria)) {
+    const d = fresh();
+    d.lists[0].criteria = parsed.criteria;
+    d.lists[0].places = parsed.places;
+    return d;
+  }
+  return null;
+}
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const n = normalize(JSON.parse(raw));
+      if (n) return n;
+    }
   } catch (e) { /* память недоступна — начнём с пустого */ }
-  return JSON.parse(JSON.stringify(DEFAULT));
+  return fresh();
 }
 
 function save() {
@@ -127,13 +213,12 @@ function save() {
 }
 
 let data = load();
-// Какой экран открыт: list — список, place — одно место, visit — форма визита, criteria — критерии.
-let state = { view: 'list', placeId: null };
+// Какой экран открыт: home — все списки, list — один список, place — одна запись,
+// visit — форма, criteria — критерии списка, newlist — создание списка.
+let state = { view: 'home', listId: null, placeId: null };
 
 // ================= ВСПОМОГАТЕЛЬНОЕ =================
 const app = document.getElementById('app');
-
-function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 // Защита: текст, который ввёл человек, показываем как текст, а не как разметку.
 function esc(s) {
@@ -161,23 +246,27 @@ function today() {
   return d.getFullYear() + '-' + mm + '-' + dd;
 }
 
-function scoreCriteria() { return data.criteria.filter(function (c) { return c.type === 'score'; }); }
+function findList(id) { return data.lists.find(function (l) { return l.id === id; }); }
+function cur() { return findList(state.listId); }
+function typeOf(list) { return TYPES[list.type] || TYPES.other; }
+function findPlace(list, id) { return list.places.find(function (p) { return p.id === id; }); }
 
-// Итог одного визита: среднее по всем критериям-оценкам.
-function visitTotal(v) {
-  const nums = scoreCriteria()
+// Итог одной записи: среднее по всем критериям-оценкам этого списка.
+function visitTotal(list, v) {
+  const nums = list.criteria
+    .filter(function (c) { return c.type === 'score'; })
     .map(function (c) { return v.scores[c.id]; })
     .filter(function (x) { return typeof x === 'number'; });
   return mean(nums);
 }
 
-// Итог места: среднее по итогам всех визитов.
-function placeTotal(p) {
-  const nums = p.visits.map(visitTotal).filter(function (x) { return x != null; });
+// Итог места/фильма/книги: среднее по итогам всех записей.
+function placeTotal(list, p) {
+  const nums = p.visits.map(function (v) { return visitTotal(list, v); }).filter(function (x) { return x != null; });
   return mean(nums);
 }
 
-// Среднее по одному критерию за все визиты.
+// Среднее по одному критерию за все записи.
 function critAvg(p, c) {
   const nums = p.visits
     .map(function (v) { return v.scores[c.id]; })
@@ -189,18 +278,71 @@ function sortedVisits(p) {
   return p.visits.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
 }
 
-function findPlace(id) { return data.places.find(function (p) { return p.id === id; }); }
-
-function go(view, placeId) {
-  state = { view: view, placeId: placeId || null };
+function go(view, patch) {
+  state = Object.assign({}, state, patch || {}, { view: view });
   render();
   window.scrollTo(0, 0);
 }
 
 // ================= ЭКРАНЫ =================
+function viewHome() {
+  let count = 0;
+  const recent = [];
+
+  const tiles = data.lists.map(function (list) {
+    let best = null;
+    list.places.forEach(function (p) {
+      const t = placeTotal(list, p);
+      if (t != null && (best == null || t > best)) best = t;
+      p.visits.forEach(function (v) {
+        count += 1;
+        recent.push({ date: v.date, name: p.name, total: visitTotal(list, v), listId: list.id, placeId: p.id });
+      });
+    });
+    return '<button class="tile bg-' + esc(list.type) + '" data-action="open-list" data-id="' + list.id + '">' +
+      '<span class="tname big">' + esc(list.name) + '</span>' +
+      '<span class="mini"><span>В СПИСКЕ: ' + list.places.length + '</span><span class="dash"></span>' +
+      '<span class="best"><span>ЛУЧШЕЕ</span><span class="big">' + fmt(best) + '</span></span></span></button>';
+  }).join('');
+
+  recent.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  const recentHtml = recent.slice(0, 3).map(function (r) {
+    return '<button class="recent" data-action="open-recent" data-list="' + r.listId + '" data-id="' + r.placeId + '">' +
+      '<span>' + fmtDate(r.date).slice(0, 5) + ' · ' + esc(r.name) + '</span><b>' + fmt(r.total) + '</b></button>';
+  }).join('');
+
+  return '<div class="top"><div class="big" style="font-size:26px">мои списки</div>' +
+    '<div class="chip">оценок: ' + count + '</div></div>' +
+    '<div class="tiles">' + tiles + '</div>' +
+    (recentHtml ? '<div><div class="small spaced">НЕДАВНЕЕ</div>' + recentHtml + '</div>' : '') +
+    '<div class="receipt"><div class="small spaced center">ЗАПАСНАЯ КОПИЯ</div>' +
+    '<div class="small">Данные живут только в этом телефоне. Сохраняй копию в файл, чтобы не потерять.</div>' +
+    '<div class="btn-row"><button class="btn" data-action="export">сохранить копию</button>' +
+    '<label class="btn" style="justify-content:center;align-items:center">загрузить копию<input type="file" accept="application/json,.json" class="hidden" data-import></label></div></div>' +
+    '<div class="bar"><button class="btn dark main" data-action="new-list">+ новый список</button></div>';
+}
+
+function viewNewList() {
+  const options = Object.keys(TYPES).map(function (k) {
+    return '<option value="' + k + '">' + TYPES[k].label + '</option>';
+  }).join('');
+  return '<div class="top"><button class="chip" data-action="home">← все списки</button>' +
+    '<div class="chip-dark big" style="font-size:16px">новый список</div></div>' +
+    '<div class="receipt"><form data-form="list">' +
+    '<label>Название списка<input type="text" name="name" required placeholder="кофейни, бары, сериалы"></label>' +
+    '<label>Что оцениваем<select name="type">' + options + '</select></label>' +
+    '<div class="small">От этого зависят фон, слова на кнопках и критерии для начала. Критерии потом можно поменять.</div>' +
+    '<button class="btn dark" type="submit">создать список</button></form></div>';
+}
+
 function viewList() {
-  const places = data.places.slice().sort(function (a, b) {
-    return (placeTotal(b) == null ? -1 : placeTotal(b)) - (placeTotal(a) == null ? -1 : placeTotal(a));
+  const list = cur();
+  if (!list) { state.view = 'home'; return viewHome(); }
+  const T = typeOf(list);
+
+  const places = list.places.slice().sort(function (a, b) {
+    const ta = placeTotal(list, a), tb = placeTotal(list, b);
+    return (tb == null ? -1 : tb) - (ta == null ? -1 : ta);
   });
 
   let body;
@@ -208,31 +350,32 @@ function viewList() {
     body = '<div class="receipt tilt-l center">' +
       '<div class="small spaced">* * * ЛИЧНЫЙ РЕЙТИНГ * * *</div>' +
       '<div class="big" style="font-size:22px">Пока пусто</div>' +
-      '<div class="small">пробей первый чек кнопкой внизу</div>' +
+      '<div class="small">добавь первую запись кнопкой внизу</div>' +
       '<div class="barcode" aria-hidden="true"></div></div>';
   } else {
     body = places.map(function (p, i) {
-      const n = p.visits.length;
       return '<button class="place" data-action="open" data-id="' + p.id + '">' +
         '<span class="rank">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="name"><strong>' + esc(p.name) + '</strong>' +
-        '<span class="small">' + esc(p.kind || 'заведение') + ' · визитов: ' + n + (p.again ? ' · вернусь' : '') + '</span></span>' +
-        '<span class="score big">' + fmt(placeTotal(p)) + '</span></button>';
+        '<span class="small">' + (p.kind ? esc(p.kind) + ' · ' : '') + T.entries + ': ' + p.visits.length + (p.again ? ' · ' + T.stamp.toLowerCase() : '') + '</span></span>' +
+        '<span class="score big">' + fmt(placeTotal(list, p)) + '</span></button>';
     }).join('');
   }
 
-  return '<div class="top"><div class="chip-dark big">мои места</div>' +
-    '<div class="chip">мест: ' + data.places.length + '</div></div>' +
+  return '<div class="top"><button class="chip" data-action="home">← все списки</button>' +
+    '<div class="chip-dark big" style="font-size:16px">' + esc(list.name) + '</div></div>' +
     body +
-    '<div class="bar"><button class="btn dark main" data-action="new">+ пробить новый чек</button>' +
+    '<div class="bar"><button class="btn dark main" data-action="new">' + T.add + '</button>' +
     '<button class="btn yellow" data-action="criteria">критерии</button></div>';
 }
 
 function viewPlace() {
-  const p = findPlace(state.placeId);
-  if (!p) { state.view = 'list'; return viewList(); }
+  const list = cur();
+  const p = list ? findPlace(list, state.placeId) : null;
+  if (!p) { state.view = 'home'; return viewHome(); }
+  const T = typeOf(list);
 
-  const rows = data.criteria.map(function (c) {
+  const rows = list.criteria.map(function (c) {
     let value;
     if (c.type === 'score') {
       const avg = critAvg(p, c);
@@ -245,38 +388,47 @@ function viewPlace() {
   }).join('');
 
   const visits = sortedVisits(p).map(function (v, i) {
+    const lines = T.fields.map(function (f) {
+      return v[f[0]] ? '<div class="small">' + esc(f[1].toLowerCase()) + ': ' + esc(v[f[0]]) + '</div>' : '';
+    }).join('');
     return '<div class="receipt ' + (i % 2 ? 'tilt-r' : 'tilt-l') + '">' +
-      '<div class="total"><b>' + fmtDate(v.date) + (v.occasion ? ' · ' + esc(v.occasion.toUpperCase()) : '') + '</b>' +
-      '<span class="big" style="font-size:22px">' + fmt(visitTotal(v)) + '</span></div>' +
-      (v.withWhom ? '<div class="small">с кем: ' + esc(v.withWhom) + '</div>' : '') +
-      (v.order ? '<div class="small">заказ: ' + esc(v.order) + '</div>' : '') +
+      '<div class="total"><b>' + fmtDate(v.date) + '</b>' +
+      '<span class="big" style="font-size:22px">' + fmt(visitTotal(list, v)) + '</span></div>' +
+      lines +
       (v.note ? '<div class="dash"></div><div class="hand">' + esc(v.note) + '</div>' : '') +
-      '<button class="btn danger" data-action="del-visit" data-id="' + v.id + '">удалить визит</button></div>';
+      '<button class="btn danger" data-action="del-visit" data-id="' + v.id + '">удалить запись</button></div>';
   }).join('');
 
-  return '<div class="top"><button class="chip" data-action="home">← все места</button>' +
-    '<div class="chip">визитов: ' + p.visits.length + '</div></div>' +
+  return '<div class="top"><button class="chip" data-action="back-list">← ' + esc(list.name) + '</button>' +
+    '<div class="chip">' + T.entries + ': ' + p.visits.length + '</div></div>' +
     '<div class="receipt tilt-l">' +
     '<div class="center small spaced">* * * ЛИЧНЫЙ РЕЙТИНГ * * *</div>' +
     '<div class="center big" style="font-size:24px;line-height:1.1">' + esc(p.name) + '</div>' +
-    '<div class="center small">' + esc(p.kind || 'заведение') + '</div>' +
+    (p.kind ? '<div class="center small">' + esc(p.kind) + '</div>' : '') +
     '<div class="dash"></div>' + rows + '<div class="dash"></div>' +
-    '<div class="total"><b style="font-size:18px">ИТОГО</b><span class="num big">' + fmt(placeTotal(p)) + '</span></div>' +
+    '<div class="total"><b style="font-size:18px">ИТОГО</b><span class="num big">' + fmt(placeTotal(list, p)) + '</span></div>' +
     '<div class="barcode" aria-hidden="true"></div>' +
-    (p.again ? '<div class="stamp big">ВЕРНУСЬ</div>' : '') +
+    (p.again ? '<div class="stamp big">' + T.stamp + '</div>' : '') +
     '</div>' +
     '<div class="btn-row">' +
-    '<button class="btn" data-action="again">' + (p.again ? 'убрать штамп' : 'штамп «вернусь»') + '</button>' +
-    '<button class="btn danger" data-action="del-place">удалить место</button></div>' +
-    '<div class="chip-dark big" style="align-self:flex-start;font-size:16px">дневник визитов</div>' +
-    (visits || '<div class="receipt center small">визитов пока нет</div>') +
-    '<div class="bar"><button class="btn dark main" data-action="visit">+ записать визит</button></div>';
+    '<button class="btn" data-action="again">' + (p.again ? 'убрать штамп' : 'штамп «' + T.stamp.toLowerCase() + '»') + '</button>' +
+    '<button class="btn danger" data-action="del-place">удалить</button></div>' +
+    '<div class="chip-dark big" style="align-self:flex-start;font-size:16px">' + T.diary + '</div>' +
+    (visits || '<div class="receipt center small">записей пока нет</div>') +
+    '<div class="bar"><button class="btn dark main" data-action="visit">' + T.addEntry + '</button></div>';
 }
 
 function viewVisit() {
-  const p = state.placeId ? findPlace(state.placeId) : null;
+  const list = cur();
+  if (!list) { state.view = 'home'; return viewHome(); }
+  const T = typeOf(list);
+  const p = state.placeId ? findPlace(list, state.placeId) : null;
 
-  const fields = data.criteria.map(function (c) {
+  const extra = T.fields.map(function (f) {
+    return '<label>' + f[1] + '<input type="text" name="' + f[0] + '" placeholder="' + esc(f[2]) + '"></label>';
+  }).join('');
+
+  const fields = list.criteria.map(function (c) {
     if (c.type === 'score') {
       return '<label>' + esc(c.name) +
         '<span class="slider"><input type="range" name="s_' + c.id + '" min="1" max="10" step="1" value="7">' +
@@ -285,132 +437,155 @@ function viewVisit() {
     return '<label class="check"><input type="checkbox" name="s_' + c.id + '">' + esc(c.name) + '</label>';
   }).join('');
 
-  const names = data.places.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join('');
+  const names = list.places.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join('');
 
-  return '<div class="top"><button class="chip" data-action="' + (p ? 'back-place' : 'home') + '">← назад</button>' +
-    '<div class="chip-dark big" style="font-size:16px">новый чек</div></div>' +
+  return '<div class="top"><button class="chip" data-action="' + (p ? 'back-place' : 'back-list') + '">← назад</button>' +
+    '<div class="chip-dark big" style="font-size:16px">' + esc(list.name) + '</div></div>' +
     '<div class="receipt"><form data-form="visit">' +
-    '<label>Название заведения<input type="text" name="name" required list="names" value="' + esc(p ? p.name : '') + '"' + (p ? ' readonly' : '') + '></label>' +
+    '<label>' + T.title + '<input type="text" name="name" required list="names" value="' + esc(p ? p.name : '') + '"' + (p ? ' readonly' : '') + '></label>' +
     '<datalist id="names">' + names + '</datalist>' +
-    '<label class="' + (p ? 'hidden' : '') + '">Что это (кухня, тип)<input type="text" name="kind" placeholder="грузинская кухня"></label>' +
-    '<label>Дата визита<input type="date" name="date" required value="' + today() + '"></label>' +
-    '<label>Повод<input type="text" name="occasion" placeholder="ужин, завтрак, день рождения"></label>' +
-    '<label>С кем<input type="text" name="withWhom"></label>' +
-    '<label>Что заказали<input type="text" name="order"></label>' +
+    '<label class="' + (p ? 'hidden' : '') + '">' + T.kindLabel + '<input type="text" name="kind" placeholder="' + esc(T.kindPh) + '"></label>' +
+    '<label>' + T.dateLabel + '<input type="date" name="date" required value="' + today() + '"></label>' +
+    extra +
     '<div class="dash"></div>' + fields + '<div class="dash"></div>' +
-    '<label>Заметка о визите<textarea name="note" placeholder="что запомнилось"></textarea></label>' +
-    '<button class="btn dark" type="submit">сохранить чек</button>' +
+    '<label>Заметка<textarea name="note" placeholder="что запомнилось"></textarea></label>' +
+    '<button class="btn dark" type="submit">сохранить</button>' +
     '</form></div>';
 }
 
 function viewCriteria() {
-  const list = data.criteria.map(function (c) {
+  const list = cur();
+  if (!list) { state.view = 'home'; return viewHome(); }
+
+  const items = list.criteria.map(function (c) {
     return '<div class="crit"><span>' + esc(c.name) + ' <span class="small">(' + (c.type === 'score' ? 'оценка 1–10' : 'да/нет') + ')</span></span>' +
       '<button data-action="del-crit" data-id="' + c.id + '" aria-label="Удалить критерий ' + esc(c.name) + '">убрать</button></div>';
   }).join('');
 
-  return '<div class="top"><button class="chip" data-action="home">← все места</button>' +
+  return '<div class="top"><button class="chip" data-action="back-list">← ' + esc(list.name) + '</button>' +
     '<div class="chip-dark big" style="font-size:16px">критерии</div></div>' +
-    '<div class="receipt">' + (list || '<div class="small">критериев нет</div>') +
+    '<div class="receipt">' + (items || '<div class="small">критериев нет</div>') +
     '<form data-form="crit">' +
     '<label>Новый критерий<input type="text" name="name" required placeholder="туалет красивый"></label>' +
     '<label>Как оцениваем<select name="type"><option value="score">оценка 1–10</option><option value="yesno">да / нет</option></select></label>' +
     '<button class="btn dashed" type="submit">+ добавить критерий</button></form></div>' +
-    '<div class="receipt"><div class="small spaced center">ЗАПАСНАЯ КОПИЯ</div>' +
-    '<div class="small">Данные живут только в этом телефоне. Сохраняй копию в файл, чтобы не потерять.</div>' +
-    '<div class="btn-row"><button class="btn" data-action="export">сохранить копию</button>' +
-    '<label class="btn" style="justify-content:center;align-items:center">загрузить копию<input type="file" accept="application/json,.json" class="hidden" data-import></label></div></div>';
+    '<div class="receipt"><div class="small">Удалить весь список «' + esc(list.name) + '» вместе со всеми записями.</div>' +
+    '<button class="btn danger" data-action="del-list">удалить список</button></div>';
 }
 
 function render() {
-  const views = { list: viewList, place: viewPlace, visit: viewVisit, criteria: viewCriteria };
+  const views = { home: viewHome, newlist: viewNewList, list: viewList, place: viewPlace, visit: viewVisit, criteria: viewCriteria };
   app.innerHTML = views[state.view]();
+  // Фон страницы: на главной нейтральный, внутри списка — по его виду.
+  const list = cur();
+  const inside = state.view !== 'home' && state.view !== 'newlist' && list;
+  document.body.className = inside ? 'bg-' + (TYPES[list.type] ? list.type : 'other') : 'bg-home';
 }
 
 // ================= ДЕЙСТВИЯ =================
 const actions = {
-  home: function () { go('list'); },
-  new: function () { go('visit'); },
-  criteria: function () { go('criteria'); },
-  open: function (el) { go('place', el.dataset.id); },
-  visit: function () { go('visit', state.placeId); },
-  'back-place': function () { go('place', state.placeId); },
+  home: function () { go('home', { listId: null, placeId: null }); },
+  'new-list': function () { go('newlist', { listId: null, placeId: null }); },
+  'open-list': function (el) { go('list', { listId: el.dataset.id, placeId: null }); },
+  'open-recent': function (el) { go('place', { listId: el.dataset.list, placeId: el.dataset.id }); },
+  'back-list': function () { go('list', { placeId: null }); },
+  'back-place': function () { go('place'); },
+  new: function () { go('visit', { placeId: null }); },
+  criteria: function () { go('criteria', { placeId: null }); },
+  open: function (el) { go('place', { placeId: el.dataset.id }); },
+  visit: function () { go('visit'); },
 
   again: function () {
-    const p = findPlace(state.placeId);
+    const p = findPlace(cur(), state.placeId);
     p.again = !p.again;
     save(); render();
   },
 
   'del-place': function () {
-    const p = findPlace(state.placeId);
-    if (!confirm('Удалить «' + p.name + '» и все его визиты? Вернуть будет нельзя.')) return;
-    data.places = data.places.filter(function (x) { return x.id !== p.id; });
-    save(); go('list');
+    const list = cur();
+    const p = findPlace(list, state.placeId);
+    if (!confirm('Удалить «' + p.name + '» и все записи? Вернуть будет нельзя.')) return;
+    list.places = list.places.filter(function (x) { return x.id !== p.id; });
+    save(); go('list', { placeId: null });
   },
 
   'del-visit': function (el) {
-    const p = findPlace(state.placeId);
-    if (!confirm('Удалить этот визит? Вернуть будет нельзя.')) return;
+    const p = findPlace(cur(), state.placeId);
+    if (!confirm('Удалить эту запись? Вернуть будет нельзя.')) return;
     p.visits = p.visits.filter(function (v) { return v.id !== el.dataset.id; });
     save(); render();
   },
 
   'del-crit': function (el) {
     if (!confirm('Убрать критерий? Старые оценки по нему перестанут учитываться в итогах.')) return;
-    data.criteria = data.criteria.filter(function (c) { return c.id !== el.dataset.id; });
+    const list = cur();
+    list.criteria = list.criteria.filter(function (c) { return c.id !== el.dataset.id; });
     save(); render();
+  },
+
+  'del-list': function () {
+    const list = cur();
+    if (!confirm('Удалить список «' + list.name + '» и все его записи (' + list.places.length + ')? Вернуть будет нельзя.')) return;
+    data.lists = data.lists.filter(function (l) { return l.id !== list.id; });
+    save(); go('home', { listId: null, placeId: null });
   },
 
   export: function () {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'moi-mesta-' + today() + '.json';
+    a.download = 'moi-spiski-' + today() + '.json';
     a.click();
     URL.revokeObjectURL(a.href);
   }
 };
 
+function saveList(form) {
+  const fd = new FormData(form);
+  const name = String(fd.get('name')).trim();
+  const type = String(fd.get('type'));
+  if (!name || !TYPES[type]) return;
+  const list = makeList(name, type);
+  data.lists.push(list);
+  save();
+  go('list', { listId: list.id, placeId: null });
+}
+
 function saveVisit(form) {
+  const list = cur();
+  const T = typeOf(list);
   const fd = new FormData(form);
   const name = String(fd.get('name')).trim();
   if (!name) return;
 
   let place = state.placeId
-    ? findPlace(state.placeId)
-    : data.places.find(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+    ? findPlace(list, state.placeId)
+    : list.places.find(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
 
   if (!place) {
-    place = { id: newId(), name: name, kind: String(fd.get('kind')).trim(), again: false, visits: [] };
-    data.places.push(place);
+    place = { id: newId(), name: name, kind: String(fd.get('kind') || '').trim(), again: false, visits: [] };
+    list.places.push(place);
   }
 
   const scores = {};
-  data.criteria.forEach(function (c) {
+  list.criteria.forEach(function (c) {
     if (c.type === 'score') scores[c.id] = Number(fd.get('s_' + c.id));
     else scores[c.id] = fd.get('s_' + c.id) === 'on';
   });
 
-  place.visits.push({
-    id: newId(),
-    date: String(fd.get('date')),
-    occasion: String(fd.get('occasion')).trim(),
-    withWhom: String(fd.get('withWhom')).trim(),
-    order: String(fd.get('order')).trim(),
-    note: String(fd.get('note')).trim(),
-    scores: scores
-  });
+  const entry = { id: newId(), date: String(fd.get('date')), note: String(fd.get('note')).trim(), scores: scores };
+  T.fields.forEach(function (f) { entry[f[0]] = String(fd.get(f[0]) || '').trim(); });
+  place.visits.push(entry);
 
   save();
-  go('place', place.id);
+  go('place', { placeId: place.id });
 }
 
 function saveCrit(form) {
   const fd = new FormData(form);
   const name = String(fd.get('name')).trim();
   if (!name) return;
-  data.criteria.push({ id: newId(), name: name, type: String(fd.get('type')) });
+  cur().criteria.push({ id: newId(), name: name, type: String(fd.get('type')) });
   save(); render();
 }
 
@@ -418,13 +593,13 @@ function importFile(file) {
   const reader = new FileReader();
   reader.onload = function () {
     try {
-      const parsed = JSON.parse(reader.result);
-      if (!Array.isArray(parsed.criteria) || !Array.isArray(parsed.places)) throw new Error('не тот файл');
+      const parsed = normalize(JSON.parse(reader.result));
+      if (!parsed) throw new Error('не тот файл');
       if (!confirm('Заменить все текущие данные данными из файла?')) return;
       data = parsed;
-      save(); go('list');
+      save(); go('home', { listId: null, placeId: null });
     } catch (e) {
-      alert('Не получилось прочитать файл: это не копия «Моих мест».');
+      alert('Не получилось прочитать файл: это не копия «Моих списков».');
     }
   };
   reader.readAsText(file);
@@ -440,6 +615,7 @@ app.addEventListener('submit', function (e) {
   e.preventDefault();
   if (e.target.dataset.form === 'visit') saveVisit(e.target);
   if (e.target.dataset.form === 'crit') saveCrit(e.target);
+  if (e.target.dataset.form === 'list') saveList(e.target);
 });
 
 app.addEventListener('input', function (e) {
