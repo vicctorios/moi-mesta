@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мои места">
+<meta name="theme-color" content="#D63031">
+<title>Мои места</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Unbounded:wght@700;900&family=Caveat:wght@700&display=swap">
+<style>
+/* ---------- основа ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  color: #1C1A17;
+  background-color: #FFF8F0;
+  background-image:
+    linear-gradient(90deg, rgba(214,48,49,0.55) 50%, transparent 50%),
+    linear-gradient(rgba(214,48,49,0.55) 50%, transparent 50%);
+  background-size: 44px 44px;
+  background-attachment: fixed;
+}
+#app {
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 110px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+button, input, textarea, select { font-family: inherit; font-size: 16px; color: inherit; }
+button { cursor: pointer; }
+.big { font-family: 'Unbounded', sans-serif; font-weight: 900; }
+
+/* ---------- шапка ---------- */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.chip-dark { background: #1C1A17; color: #FFF8F0; padding: 8px 14px; border-radius: 999px; font-size: 20px; }
+.chip { background: #FFF8F0; border: 2px solid #1C1A17; padding: 0 14px; min-height: 44px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+
+/* ---------- чек ---------- */
+.receipt { position: relative; background: #FFFDF6; padding: 22px 20px; box-shadow: 0 8px 0 rgba(28,26,23,0.18); display: flex; flex-direction: column; gap: 10px; }
+.receipt.tilt-l { transform: rotate(-1deg); }
+.receipt.tilt-r { transform: rotate(1deg); }
+.center { text-align: center; }
+.small { font-size: 12px; }
+.spaced { letter-spacing: 2px; }
+.dash { border-top: 2px dashed #1C1A17; }
+.row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; }
+.row .dots { flex: 1; border-bottom: 2px dotted #8A8378; }
+.row b { font-weight: 700; }
+.total { display: flex; justify-content: space-between; align-items: baseline; }
+.total .num { font-size: 44px; line-height: 1; }
+.hand { font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; line-height: 1.15; color: #1D3FBF; }
+.stamp { position: absolute; right: 12px; top: 64px; transform: rotate(14deg); border: 3px solid #C0271F; color: #C0271F; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: rgba(255,253,246,0.85); }
+.barcode { height: 40px; background-image: repeating-linear-gradient(90deg, #1C1A17 0 3px, transparent 3px 5px, #1C1A17 5px 6px, transparent 6px 10px, #1C1A17 10px 14px, transparent 14px 16px); }
+
+/* ---------- список мест ---------- */
+.place { width: 100%; text-align: left; border: none; background: #FFFDF6; padding: 14px 16px; box-shadow: 0 6px 0 rgba(28,26,23,0.18); display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.place .rank { font-size: 13px; width: 26px; }
+.place .name { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.place .name strong { font-size: 16px; }
+.place .score { font-size: 24px; }
+
+/* ---------- кнопки ---------- */
+.btn { min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid #1C1A17; background: #FFF8F0; font-weight: 700; font-size: 14px; }
+.btn.dark { background: #1C1A17; color: #FFF8F0; }
+.btn.yellow { background: #FFE14D; }
+.btn.dashed { border-style: dashed; background: none; border-radius: 0; }
+.btn.danger { border-color: #C0271F; color: #C0271F; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(env(safe-area-inset-bottom) + 16px); display: flex; gap: 10px; max-width: 430px; margin: 0 auto; }
+.bar .btn { height: 56px; }
+.bar .main { flex: 1; font-family: 'Unbounded', sans-serif; font-size: 14px; }
+
+/* ---------- форма ---------- */
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+input[type=text], input[type=date], textarea, select { border: 2px dashed #1C1A17; background: #FFFDF6; padding: 10px; border-radius: 0; width: 100%; font-weight: 400; }
+textarea { min-height: 84px; resize: vertical; }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider input { flex: 1; accent-color: #D63031; height: 44px; }
+.slider output { width: 28px; text-align: right; font-size: 18px; font-weight: 700; }
+.check { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 24px; height: 24px; accent-color: #D63031; }
+.crit { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; border-bottom: 2px dotted #8A8378; padding-bottom: 6px; }
+.crit button { min-width: 44px; min-height: 44px; border: none; background: none; font-size: 13px; color: #C0271F; font-weight: 700; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+// ================= ДАННЫЕ =================
+// Всё хранится в памяти телефона (localStorage) под этим именем.
+const KEY = 'moi-mesta-v1';
+
+// С чего начинаем, если данных ещё нет.
+const DEFAULT = {
+  criteria: [
+    { id: 'c1', name: 'Еда', type: 'score' },
+    { id: 'c2', name: 'Сервис', type: 'score' },
+    { id: 'c3', name: 'Вайб', type: 'score' },
+    { id: 'c4', name: 'Цена/качество', type: 'score' }
+  ],
+  places: []
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* память недоступна — начнём с пустого */ }
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (e) {
+    alert('Не получилось сохранить данные в память телефона.');
+  }
+}
+
+let data = load();
+// Какой экран открыт: list — список, place — одно место, visit — форма визита, criteria — критерии.
+let state = { view: 'list', placeId: null };
+
+// ================= ВСПОМОГАТЕЛЬНОЕ =================
+const app = document.getElementById('app');
+
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+// Защита: текст, который ввёл человек, показываем как текст, а не как разметку.
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+function mean(nums) {
+  if (nums.length === 0) return null;
+  return nums.reduce(function (a, b) { return a + b; }, 0) / nums.length;
+}
+
+function fmt(n) { return n == null ? '—' : n.toFixed(1); }
+
+function fmtDate(iso) {
+  const parts = String(iso || '').split('-');
+  return parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : '';
+}
+
+function today() {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+
+function scoreCriteria() { return data.criteria.filter(function (c) { return c.type === 'score'; }); }
+
+// Итог одного визита: среднее по всем критериям-оценкам.
+function visitTotal(v) {
+  const nums = scoreCriteria()
+    .map(function (c) { return v.scores[c.id]; })
+    .filter(function (x) { return typeof x === 'number'; });
+  return mean(nums);
+}
+
+// Итог места: среднее по итогам всех визитов.
+function placeTotal(p) {
+  const nums = p.visits.map(visitTotal).filter(function (x) { return x != null; });
+  return mean(nums);
+}
+
+// Среднее по одному критерию за все визиты.
+function critAvg(p, c) {
+  const nums = p.visits
+    .map(function (v) { return v.scores[c.id]; })
+    .filter(function (x) { return typeof x === 'number'; });
+  return mean(nums);
+}
+
+function sortedVisits(p) {
+  return p.visits.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+}
+
+function findPlace(id) { return data.places.find(function (p) { return p.id === id; }); }
+
+function go(view, placeId) {
+  state = { view: view, placeId: placeId || null };
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ================= ЭКРАНЫ =================
+function viewList() {
+  const places = data.places.slice().sort(function (a, b) {
+    return (placeTotal(b) == null ? -1 : placeTotal(b)) - (placeTotal(a) == null ? -1 : placeTotal(a));
+  });
+
+  let body;
+  if (places.length === 0) {
+    body = '<div class="receipt tilt-l center">' +
+      '<div class="small spaced">* * * ЛИЧНЫЙ РЕЙТИНГ * * *</div>' +
+      '<div class="big" style="font-size:22px">Пока пусто</div>' +
+      '<div class="small">пробей первый чек кнопкой внизу</div>' +
+      '<div class="barcode" aria-hidden="true"></div></div>';
+  } else {
+    body = places.map(function (p, i) {
+      const n = p.visits.length;
+      return '<button class="place" data-action="open" data-id="' + p.id + '">' +
+        '<span class="rank">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="name"><strong>' + esc(p.name) + '</strong>' +
+        '<span class="small">' + esc(p.kind || 'заведение') + ' · визитов: ' + n + (p.again ? ' · вернусь' : '') + '</span></span>' +
+        '<span class="score big">' + fmt(placeTotal(p)) + '</span></button>';
+    }).join('');
+  }
+
+  return '<div class="top"><div class="chip-dark big">мои места</div>' +
+    '<div class="chip">мест: ' + data.places.length + '</div></div>' +
+    body +
+    '<div class="bar"><button class="btn dark main" data-action="new">+ пробить новый чек</button>' +
+    '<button class="btn yellow" data-action="criteria">критерии</button></div>';
+}
+
+function viewPlace() {
+  const p = findPlace(state.placeId);
+  if (!p) { state.view = 'list'; return viewList(); }
+
+  const rows = data.criteria.map(function (c) {
+    let value;
+    if (c.type === 'score') {
+      const avg = critAvg(p, c);
+      value = avg == null ? '—' : fmt(avg) + '/10';
+    } else {
+      const last = sortedVisits(p).find(function (v) { return typeof v.scores[c.id] === 'boolean'; });
+      value = last ? (last.scores[c.id] ? 'ДА' : 'НЕТ') : '—';
+    }
+    return '<div class="row"><span>' + esc(c.name.toUpperCase()) + '</span><span class="dots"></span><b>' + value + '</b></div>';
+  }).join('');
+
+  const visits = sortedVisits(p).map(function (v, i) {
+    return '<div class="receipt ' + (i % 2 ? 'tilt-r' : 'tilt-l') + '">' +
+      '<div class="total"><b>' + fmtDate(v.date) + (v.occasion ? ' · ' + esc(v.occasion.toUpperCase()) : '') + '</b>' +
+      '<span class="big" style="font-size:22px">' + fmt(visitTotal(v)) + '</span></div>' +
+      (v.withWhom ? '<div class="small">с кем: ' + esc(v.withWhom) + '</div>' : '') +
+      (v.order ? '<div class="small">заказ: ' + esc(v.order) + '</div>' : '') +
+      (v.note ? '<div class="dash"></div><div class="hand">' + esc(v.note) + '</div>' : '') +
+      '<button class="btn danger" data-action="del-visit" data-id="' + v.id + '">удалить визит</button></div>';
+  }).join('');
+
+  return '<div class="top"><button class="chip" data-action="home">← все места</button>' +
+    '<div class="chip">визитов: ' + p.visits.length + '</div></div>' +
+    '<div class="receipt tilt-l">' +
+    '<div class="center small spaced">* * * ЛИЧНЫЙ РЕЙТИНГ * * *</div>' +
+    '<div class="center big" style="font-size:24px;line-height:1.1">' + esc(p.name) + '</div>' +
+    '<div class="center small">' + esc(p.kind || 'заведение') + '</div>' +
+    '<div class="dash"></div>' + rows + '<div class="dash"></div>' +
+    '<div class="total"><b style="font-size:18px">ИТОГО</b><span class="num big">' + fmt(placeTotal(p)) + '</span></div>' +
+    '<div class="barcode" aria-hidden="true"></div>' +
+    (p.again ? '<div class="stamp big">ВЕРНУСЬ</div>' : '') +
+    '</div>' +
+    '<div class="btn-row">' +
+    '<button class="btn" data-action="again">' + (p.again ? 'убрать штамп' : 'штамп «вернусь»') + '</button>' +
+    '<button class="btn danger" data-action="del-place">удалить место</button></div>' +
+    '<div class="chip-dark big" style="align-self:flex-start;font-size:16px">дневник визитов</div>' +
+    (visits || '<div class="receipt center small">визитов пока нет</div>') +
+    '<div class="bar"><button class="btn dark main" data-action="visit">+ записать визит</button></div>';
+}
+
+function viewVisit() {
+  const p = state.placeId ? findPlace(state.placeId) : null;
+
+  const fields = data.criteria.map(function (c) {
+    if (c.type === 'score') {
+      return '<label>' + esc(c.name) +
+        '<span class="slider"><input type="range" name="s_' + c.id + '" min="1" max="10" step="1" value="7">' +
+        '<output>7</output></span></label>';
+    }
+    return '<label class="check"><input type="checkbox" name="s_' + c.id + '">' + esc(c.name) + '</label>';
+  }).join('');
+
+  const names = data.places.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join('');
+
+  return '<div class="top"><button class="chip" data-action="' + (p ? 'back-place' : 'home') + '">← назад</button>' +
+    '<div class="chip-dark big" style="font-size:16px">новый чек</div></div>' +
+    '<div class="receipt"><form data-form="visit">' +
+    '<label>Название заведения<input type="text" name="name" required list="names" value="' + esc(p ? p.name : '') + '"' + (p ? ' readonly' : '') + '></label>' +
+    '<datalist id="names">' + names + '</datalist>' +
+    '<label class="' + (p ? 'hidden' : '') + '">Что это (кухня, тип)<input type="text" name="kind" placeholder="грузинская кухня"></label>' +
+    '<label>Дата визита<input type="date" name="date" required value="' + today() + '"></label>' +
+    '<label>Повод<input type="text" name="occasion" placeholder="ужин, завтрак, день рождения"></label>' +
+    '<label>С кем<input type="text" name="withWhom"></label>' +
+    '<label>Что заказали<input type="text" name="order"></label>' +
+    '<div class="dash"></div>' + fields + '<div class="dash"></div>' +
+    '<label>Заметка о визите<textarea name="note" placeholder="что запомнилось"></textarea></label>' +
+    '<button class="btn dark" type="submit">сохранить чек</button>' +
+    '</form></div>';
+}
+
+function viewCriteria() {
+  const list = data.criteria.map(function (c) {
+    return '<div class="crit"><span>' + esc(c.name) + ' <span class="small">(' + (c.type === 'score' ? 'оценка 1–10' : 'да/нет') + ')</span></span>' +
+      '<button data-action="del-crit" data-id="' + c.id + '" aria-label="Удалить критерий ' + esc(c.name) + '">убрать</button></div>';
+  }).join('');
+
+  return '<div class="top"><button class="chip" data-action="home">← все места</button>' +
+    '<div class="chip-dark big" style="font-size:16px">критерии</div></div>' +
+    '<div class="receipt">' + (list || '<div class="small">критериев нет</div>') +
+    '<form data-form="crit">' +
+    '<label>Новый критерий<input type="text" name="name" required placeholder="туалет красивый"></label>' +
+    '<label>Как оцениваем<select name="type"><option value="score">оценка 1–10</option><option value="yesno">да / нет</option></select></label>' +
+    '<button class="btn dashed" type="submit">+ добавить критерий</button></form></div>' +
+    '<div class="receipt"><div class="small spaced center">ЗАПАСНАЯ КОПИЯ</div>' +
+    '<div class="small">Данные живут только в этом телефоне. Сохраняй копию в файл, чтобы не потерять.</div>' +
+    '<div class="btn-row"><button class="btn" data-action="export">сохранить копию</button>' +
+    '<label class="btn" style="justify-content:center;align-items:center">загрузить копию<input type="file" accept="application/json,.json" class="hidden" data-import></label></div></div>';
+}
+
+function render() {
+  const views = { list: viewList, place: viewPlace, visit: viewVisit, criteria: viewCriteria };
+  app.innerHTML = views[state.view]();
+}
+
+// ================= ДЕЙСТВИЯ =================
+const actions = {
+  home: function () { go('list'); },
+  new: function () { go('visit'); },
+  criteria: function () { go('criteria'); },
+  open: function (el) { go('place', el.dataset.id); },
+  visit: function () { go('visit', state.placeId); },
+  'back-place': function () { go('place', state.placeId); },
+
+  again: function () {
+    const p = findPlace(state.placeId);
+    p.again = !p.again;
+    save(); render();
+  },
+
+  'del-place': function () {
+    const p = findPlace(state.placeId);
+    if (!confirm('Удалить «' + p.name + '» и все его визиты? Вернуть будет нельзя.')) return;
+    data.places = data.places.filter(function (x) { return x.id !== p.id; });
+    save(); go('list');
+  },
+
+  'del-visit': function (el) {
+    const p = findPlace(state.placeId);
+    if (!confirm('Удалить этот визит? Вернуть будет нельзя.')) return;
+    p.visits = p.visits.filter(function (v) { return v.id !== el.dataset.id; });
+    save(); render();
+  },
+
+  'del-crit': function (el) {
+    if (!confirm('Убрать критерий? Старые оценки по нему перестанут учитываться в итогах.')) return;
+    data.criteria = data.criteria.filter(function (c) { return c.id !== el.dataset.id; });
+    save(); render();
+  },
+
+  export: function () {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'moi-mesta-' + today() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+};
+
+function saveVisit(form) {
+  const fd = new FormData(form);
+  const name = String(fd.get('name')).trim();
+  if (!name) return;
+
+  let place = state.placeId
+    ? findPlace(state.placeId)
+    : data.places.find(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+
+  if (!place) {
+    place = { id: newId(), name: name, kind: String(fd.get('kind')).trim(), again: false, visits: [] };
+    data.places.push(place);
+  }
+
+  const scores = {};
+  data.criteria.forEach(function (c) {
+    if (c.type === 'score') scores[c.id] = Number(fd.get('s_' + c.id));
+    else scores[c.id] = fd.get('s_' + c.id) === 'on';
+  });
+
+  place.visits.push({
+    id: newId(),
+    date: String(fd.get('date')),
+    occasion: String(fd.get('occasion')).trim(),
+    withWhom: String(fd.get('withWhom')).trim(),
+    order: String(fd.get('order')).trim(),
+    note: String(fd.get('note')).trim(),
+    scores: scores
+  });
+
+  save();
+  go('place', place.id);
+}
+
+function saveCrit(form) {
+  const fd = new FormData(form);
+  const name = String(fd.get('name')).trim();
+  if (!name) return;
+  data.criteria.push({ id: newId(), name: name, type: String(fd.get('type')) });
+  save(); render();
+}
+
+function importFile(file) {
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed.criteria) || !Array.isArray(parsed.places)) throw new Error('не тот файл');
+      if (!confirm('Заменить все текущие данные данными из файла?')) return;
+      data = parsed;
+      save(); go('list');
+    } catch (e) {
+      alert('Не получилось прочитать файл: это не копия «Моих мест».');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ================= СЛУШАЕМ НАЖАТИЯ =================
+app.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-action]');
+  if (el && actions[el.dataset.action]) actions[el.dataset.action](el);
+});
+
+app.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (e.target.dataset.form === 'visit') saveVisit(e.target);
+  if (e.target.dataset.form === 'crit') saveCrit(e.target);
+});
+
+app.addEventListener('input', function (e) {
+  if (e.target.type === 'range') e.target.nextElementSibling.textContent = e.target.value;
+});
+
+app.addEventListener('change', function (e) {
+  if (e.target.matches('[data-import]') && e.target.files[0]) importFile(e.target.files[0]);
+});
+
+render();
+</script>
+</body>
+</html>
